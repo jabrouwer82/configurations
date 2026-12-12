@@ -1,5 +1,4 @@
-source ~/.github_token.sh # Github access token, makes brew/antidote auth easier.
-source ~/.work.zsh # for work things that don't belong in github.
+source ~/.workenv.zsh # for work things that don't belong in github.
 
 # PATH & FPATH Configuration
 typeset -Ux fpath
@@ -14,6 +13,9 @@ path+=(
 )
 case "$OSTYPE" in
   darwin*)
+    if [[ -z ${HOMEBREW_PREFIX-} ]]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    fi
     path=(
       "$HOME/Library/Application Support/Coursier/bin"
       "$HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin"
@@ -29,7 +31,7 @@ case "$OSTYPE" in
       $fpath
     )
     export PKG_CONFIG_PATH="$HOMEBREW_PREFIX/opt/homebrew/opt/ruby/lib/pkgconfig"
-    export SDKMAN_DIR=$(brew --prefix sdkman-cli)/libexec
+    export SDKMAN_DIR="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/sdkman-cli/libexec"
   ;;
   linux*)
     path+=(
@@ -38,11 +40,11 @@ case "$OSTYPE" in
   ;;
 esac
 
-type jenv &> /dev/null && eval "$(jenv init -)"
+# type jenv &> /dev/null && eval "$(jenv init -)"
 type pyenv &> /dev/null && eval "$(pyenv init -)"
 export PYENV_ROOT="$HOME/.pyenv"
-export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"
+#export NVM_DIR="$HOME/.nvm"
+#[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"
 
 # Some common locations
 export THIRDPARTY="$HOME/thirdparty"
@@ -70,12 +72,13 @@ export BAT_STYLE=changes,numbers
 # It probably makes more sense to set this only in that script instead.
 export FILTER_BRANCH_SQUELCH_WARNING=1
 
-export EDITOR='nvim'
+export EDITOR='nvr -cc split --remote-wait +"setlocal bufhidden=wipe"'
 case "$OSTYPE" in
   darwin*)
     export HOMEBREW_NO_AUTO_UPDATE=1
     # export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk
-    export JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home
+    # export JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home
+    # export JAVA_OPTS="-Djavax.net.ssl.trustStore=$HOME/.sdkman/candidates/java/current/lib/security/cacerts"
     export LDFLAGS="-L/usr/local/opt/openssl@1.1/lib -L/opt/homebrew/opt/mysql-client/lib -L/opt/homebrew/opt/ruby/lib"
     export CPPFLAGS="-I/usr/local/opt/openssl@1.1/include -I/opt/homebrew/opt/mysql-client/include -I/opt/homebrew/opt/ruby/include"
     export RIPGREP_CONFIG_PATH="$HOME/.ripgreprc"
@@ -92,216 +95,148 @@ case "$OSTYPE" in
   ;;
 esac
 
-# Important: These must use uppercase hex letters for bs to work properly.
-export jblack='#00080A'
-export jvdgrey='#1F2426'
-export jdgrey='#343C41'
-export jgrey='#677881'
-export jlgrey='#A2BDCB'
-export jvlgrey='#C4D1D9'
-export jwhite='#E6EEF2'
+typeset -A JCOLORS=(
+  jblack        '#00080A'
+  jvdgrey       '#1F2426'
+  jdgrey        '#343C41'
+  jgrey         '#677881'
+  jlgrey        '#A2BDCB'
+  jvlgrey       '#C4D1D9'
+  jwhite        '#E6EEF2'
 
-export jblackblue='#041219'
-export jvdblue='#082432'
-export jdblue='#0D3C54'
-export jblue='#1979A8'
-export jlblue='#26B7FF'
-export jvlblue='#8CBCD3'
+  jblackblue    '#041219'
+  jvdblue       '#082432'
+  jdblue        '#0D3C54'
+  jblue         '#1979A8'
+  jlblue        '#26B7FF'
+  jvlblue       '#8CBCD3'
 
-export jblackcyan='#041918'
-export jvdcyan='#083230'
-export jdcyan='#0D544E'
-export jcyan='#19A89C'
-export jlcyan='#75CAC3'
-export jvlcyan='#BAE4E1'
+  jblackcyan    '#041918'
+  jvdcyan       '#083230'
+  jdcyan        '#0D544E'
+  jcyan         '#19A89C'
+  jlcyan        '#75CAC3'
+  jvlcyan       '#BAE4E1'
 
-export jblackgreen='#0D1911'
-export jvdgreen='#1A3222'
-export jdgreen='#2A5438'
-export jgreen='#54A870'
-export jlgreen='#7FFFAA'
-export jvlgreen='#B0EFC0'
+  jblackgreen   '#0D1911'
+  jvdgreen      '#1A3222'
+  jdgreen       '#2A5438'
+  jgreen        '#54A870'
+  jlgreen       '#7FFFAA'
+  jvlgreen      '#B0EFC0'
 
-export jblackpurple='#110D19'
-export jvdpurple='#221A32'
-export jdpurple='#382A54'
-export jpurple='#7054A8'
-export jlpurple='#AA7FFF'
-export jvlpurple='#E5D9FF'
+  jblackpurple  '#110D19'
+  jvdpurple     '#221A32'
+  jdpurple      '#382A54'
+  jpurple       '#7054A8'
+  jlpurple      '#AA7FFF'
+  jvlpurple     '#E5D9FF'
 
-export jblackorange='#190F04'
-export jvdorange='#321E08'
-export jdorange='#54300D'
-export jorange='#A86119'
-export jlorange='#FF9326'
-export jvlorange='#FFECD9'
+  jblackorange  '#190F04'
+  jvdorange     '#321E08'
+  jdorange      '#54300D'
+  jorange       '#A86119'
+  jlorange      '#FF9326'
+  jvlorange     '#FFECD9'
 
-export jblackyellow='#191508'
-export jvdyellow='#322A10'
-export jdyellow='#544519'
-export jyellow='#A88B32'
-export jlyellow='#FFD24C'
-export jvlyellow='#FFF5D9'
+  jblackyellow  '#191508'
+  jvdyellow     '#322A10'
+  jdyellow      '#544519'
+  jyellow       '#A88B32'
+  jlyellow      '#FFD24C'
+  jvlyellow     '#FFF5D9'
 
-export jblackred='#190808'
-export jvdred='#321010'
-export jdred='#541919'
-export jred='#A83232'
-export jlred='#FF4C4C'
-export jvlred='#C48484'
+  jblackred     '#190808'
+  jvdred        '#321010'
+  jdred         '#541919'
+  jred          '#A83232'
+  jlred         '#FF4C4C'
+  jvlred        '#C48484'
 
-export jblackmagenta='#190D12'
-export jvdmagenta='#321A24'
-export jdmagenta='#542A3D'
-export jmagenta='#A8547A'
-export jlmagenta='#FF7FB9'
-export jvlmagenta='#FFD9EA'
+  jblackmagenta '#190D12'
+  jvdmagenta    '#321A24'
+  jdmagenta     '#542A3D'
+  jmagenta      '#A8547A'
+  jlmagenta     '#FF7FB9'
+  jvlmagenta    '#FFD9EA'
+)
 
-function exahex() {
-  p1=$(h2d ${1[2,3]})
-  p2=$(h2d ${1[4,5]})
-  p3=$(h2d ${1[6,7]})
-  echo "$p1;$p2;$p3"
+: ${XDG_CACHE_HOME:="$HOME/.cache"}
+_JCACHE_DIR="$XDG_CACHE_HOME/jcolors"
+_JCACHE_FILE="$_JCACHE_DIR/exports.zsh"
+
+# Build cache if missing or if inputs changed (tracked by simple fingerprint)
+# Fingerprint avoids external hashing tools for speed.
+_jcolors_fingerprint() {
+  # Join names and values in a stable order
+  local -a names; names=(${(ok)JCOLORS})   # sorted keys
+  local buf name
+  for name in $names; do
+    buf+="$name=${JCOLORS[$name]}"
+  done
+  print -r -- "$buf"
 }
 
-function rghex() {
-  p1=${1[2,3]}
-  p2=${1[4,5]}
-  p3=${1[6,7]}
-  echo "0x$p1,0x$p2,0x$p3"
+_jcolors_build_cache() {
+  local fp="$(_jcolors_fingerprint)"
+  mkdir -p -- "$_JCACHE_DIR" || { print -u2 "jcolors: cannot create cache dir $_JCACHE_DIR"; return 1; }
+
+  local tmp="$_JCACHE_DIR/.exports.$$.$EPOCHREALTIME.zsh"
+  {
+    print -r -- "# AUTOGENERATED. Source this file; do not edit."
+    print -r -- "typeset -g _JCACHE_FINGERPRINT=${(qqq)fp}"
+
+    local name hex HEX r g b exa rg
+    local -a names; names=(${(ok)JCOLORS})
+    for name in $names; do
+      HEX=${JCOLORS[$name]}
+
+      # Base color (normalized)
+      print -r -- "export $name=${(qqq)HEX}"
+
+      # Derive …exa and …rg. If HEX is malformed, these arithmetic
+      # expansions will error and the function will fail (desired).
+      r=$((16#${HEX[2,3]}))
+      g=$((16#${HEX[4,5]}))
+      b=$((16#${HEX[6,7]}))
+
+      exa="$r;$g;$b"
+      rg="0x${HEX[2,3]},0x${HEX[4,5]},0x${HEX[6,7]}"
+
+      print -r -- "export ${name}exa=${(qqq)exa}"
+      print -r -- "export ${name}rg=${(qqq)rg}"
+    done
+  } >| "$tmp" || { print -u2 "jcolors: failed writing cache"; rm -f -- "$tmp"; return 1; }
+
+  mv -f -- "$tmp" "$_JCACHE_FILE" || { print -u2 "jcolors: failed to finalize cache"; rm -f -- "$tmp"; return 1; }
 }
 
-function h2d() {
-  echo "obase=10; ibase=16; $1" | bc
+# Initialize: source cache if present, otherwise build once.
+jcolors_init() {
+  setopt localoptions errreturn
+  if [[ -f $_JCACHE_FILE ]]; then
+    # shellcheck disable=SC1090
+    source "$_JCACHE_FILE"
+    return 0
+  fi
+  _jcolors_build_cache || return 1
+  # shellcheck disable=SC1090
+  source "$_JCACHE_FILE"
 }
 
-export jblackexa=$(exahex $jblack)
-export jvdgreyexa=$(exahex $jvdgrey)
-export jdgreyexa=$(exahex $jdgrey)
-export jgreyexa=$(exahex $jgrey)
-export jlgreyexa=$(exahex $jlgrey)
-export jvlgreyexa=$(exahex $jvlgrey)
-export jwhiteexa=$(exahex $jwhite)
+# Call during shell startup
+jcolors_init || {
+  print -u2 "jcolors: initialization failed; colors not exported"
+  return 1
+}
 
-export jblackblueexa=$(exahex $jblackblue)
-export jvdblueexa=$(exahex $jvdblue)
-export jdblueexa=$(exahex $jdblue)
-export jblueexa=$(exahex $jblue)
-export jlblueexa=$(exahex $jlblue)
-export jvlblueexa=$(exahex $jvlblue)
-
-export jblackcyanexa=$(exahex $jblackcyan)
-export jvdcyanexa=$(exahex $jvdcyan)
-export jdcyanexa=$(exahex $jdcyan)
-export jcyanexa=$(exahex $jcyan)
-export jlcyanexa=$(exahex $jlcyan)
-export jvlcyanexa=$(exahex $jvlcyan)
-
-export jblackgreenexa=$(exahex $jblackgreen)
-export jvdgreenexa=$(exahex $jvdgreen)
-export jdgreenexa=$(exahex $jdgreen)
-export jgreenexa=$(exahex $jgreen)
-export jlgreenexa=$(exahex $jlgreen)
-export jvlgreenexa=$(exahex $jvlgreen)
-
-export jblackpurpleexa=$(exahex $jblackpurple)
-export jvdpurpleexa=$(exahex $jvdpurple)
-export jdpurpleexa=$(exahex $jdpurple)
-export jpurpleexa=$(exahex $jpurple)
-export jlpurpleexa=$(exahex $jlpurple)
-export jvlpurpleexa=$(exahex $jvlpurple)
-
-export jblackorangeexa=$(exahex $jblackorange)
-export jvdorangeexa=$(exahex $jvdorange)
-export jdorangeexa=$(exahex $jdorange)
-export jorangeexa=$(exahex $jorange)
-export jlorangeexa=$(exahex $jlorange)
-export jvlorangeexa=$(exahex $jvlorange)
-
-export jblackyellowexa=$(exahex $jblackyellow)
-export jvdyellowexa=$(exahex $jvdyellow)
-export jdyellowexa=$(exahex $jdyellow)
-export jyellowexa=$(exahex $jyellow)
-export jlyellowexa=$(exahex $jlyellow)
-export jvlyellowexa=$(exahex $jvlyellow)
-
-export jblackredexa=$(exahex $jblackred)
-export jvdredexa=$(exahex $jvdred)
-export jdredexa=$(exahex $jdred)
-export jredexa=$(exahex $jred)
-export jlredexa=$(exahex $jlred)
-export jvlredexa=$(exahex $jvlred)
-
-export jblackmagentaexa=$(exahex $jblackmagenta)
-export jvdmagentaexa=$(exahex $jvdmagenta)
-export jdmagentaexa=$(exahex $jdmagenta)
-export jmagentaexa=$(exahex $jmagenta)
-export jlmagentaexa=$(exahex $jlmagenta)
-export jvlmagentaexa=$(exahex $jvlmagenta)
-
-export jblackrg=$(rghex $jblack)
-export jvdgreyrg=$(rghex $jvdgrey)
-export jdgreyrg=$(rghex $jdgrey)
-export jgreyrg=$(rghex $jgrey)
-export jlgreyrg=$(rghex $jlgrey)
-export jvlgreyrg=$(rghex $jvlgrey)
-export jwhiterg=$(rghex $jwhite)
-
-export jblackbluerg=$(rghex $jblackblue)
-export jvdbluerg=$(rghex $jvdblue)
-export jdbluerg=$(rghex $jdblue)
-export jbluerg=$(rghex $jblue)
-export jlbluerg=$(rghex $jlblue)
-export jvlbluerg=$(rghex $jvlblue)
-
-export jblackcyanrg=$(rghex $jblackcyan)
-export jvdcyanrg=$(rghex $jvdcyan)
-export jdcyanrg=$(rghex $jdcyan)
-export jcyanrg=$(rghex $jcyan)
-export jlcyanrg=$(rghex $jlcyan)
-export jvlcyanrg=$(rghex $jvlcyan)
-
-export jblackgreenrg=$(rghex $jblackgreen)
-export jvdgreenrg=$(rghex $jvdgreen)
-export jdgreenrg=$(rghex $jdgreen)
-export jgreenrg=$(rghex $jgreen)
-export jlgreenrg=$(rghex $jlgreen)
-export jvlgreenrg=$(rghex $jvlgreen)
-
-export jblackpurplerg=$(rghex $jblackpurple)
-export jvdpurplerg=$(rghex $jvdpurple)
-export jdpurplerg=$(rghex $jdpurple)
-export jpurplerg=$(rghex $jpurple)
-export jlpurplerg=$(rghex $jlpurple)
-export jvlpurplerg=$(rghex $jvlpurple)
-
-export jblackorangerg=$(rghex $jblackorange)
-export jvdorangerg=$(rghex $jvdorange)
-export jdorangerg=$(rghex $jdorange)
-export jorangerg=$(rghex $jorange)
-export jlorangerg=$(rghex $jlorange)
-export jvlorangerg=$(rghex $jvlorange)
-
-export jblackyellowrg=$(rghex $jblackyellow)
-export jvdyellowrg=$(rghex $jvdyellow)
-export jdyellowrg=$(rghex $jdyellow)
-export jyellowrg=$(rghex $jyellow)
-export jlyellowrg=$(rghex $jlyellow)
-export jvlyellowrg=$(rghex $jvlyellow)
-
-export jblackredrg=$(rghex $jblackred)
-export jvdredrg=$(rghex $jvdred)
-export jdredrg=$(rghex $jdred)
-export jredrg=$(rghex $jred)
-export jlredrg=$(rghex $jlred)
-export jvlredrg=$(rghex $jvlred)
-
-export jblackmagentarg=$(rghex $jblackmagenta)
-export jvdmagentarg=$(rghex $jvdmagenta)
-export jdmagentarg=$(rghex $jdmagenta)
-export jmagentarg=$(rghex $jmagenta)
-export jlmagentarg=$(rghex $jlmagenta)
-export jvlmagentarg=$(rghex $jvlmagenta)
+jcolors_rebuild() {
+  setopt localoptions errreturn
+  _jcolors_build_cache || return 1
+  # shellcheck disable=SC1090
+  source "$_JCACHE_FILE"
+}
 
 # Can't use variables in .ripgreprc, so this has to be an alias.
 alias rg="rg --colors=line:fg:$jlbluerg --colors=line:style:nobold --colors=path:fg:$jlpurplerg --colors=path:style:nobold --colors=match:fg:$jblackrg --colors=match:bg:$jlyellowrg --colors=match:style:nobold"
+

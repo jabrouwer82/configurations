@@ -1,3 +1,4 @@
 return {
-  'gsuuon/model.nvim',
+  -- 'gsuuon/model.nvim',
+  -- 'github/copilot.vim',
 }

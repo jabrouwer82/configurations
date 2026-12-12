@@ -1,0 +1,6 @@
+.git/
+.class
+.tasty
+.semanticdb
+.bloop/
+.target/

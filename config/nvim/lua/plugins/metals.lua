@@ -1,7 +1,7 @@
 local vim = vim
 
 return {
-  "jabrouwer82/nvim-metals",
+  "scalameta/nvim-metals",
   dependencies = {
     "nvim-lua/plenary.nvim",
     "hrsh7th/nvim-cmp",
@@ -23,6 +23,7 @@ return {
     { "<space>t", '<cmd>lua require"metals.tvp".toggle_tree_view()<CR>', mode = "n", desc = "Toggle tree view" },
     { "<space>rt", '<cmd>lua require"metals.tvp".reveal_in_tree()<CR>', mode = "n", desc = "Show current symbol in tree view" },
     { "<space>m", "<cmd>Telescope metals commands theme=dropdown<cr>", mode = "n", desc = "Search metals commands" },
+    { "<space>gs", "<cmd>MetalsGotoSuperMethod<cr>", mode = "n", desc = "Metals go to overriden super method" },
   },
   opts = function()
     -- local lsp_status = require('lsp-status')
@@ -36,8 +37,20 @@ return {
       showInferredType = true,
       superMethodLensesEnabled = true,
       useGlobalExecutable = true,
-      javaHome = "/Users/jbrouwer/.sdkman/candidates/java/17.0.15-amzn",
+      --javaHome = "/Users/jbrouwer/.sdkman/candidates/java/current",
       scalafixConfigPath = "/Users/jbrouwer/.scalafix.conf",
+      startMcpServer = true,
+      mcpClient = "claude",
+      serverProperties = {
+        -- "-Xmx4G",
+        -- "-Dmetals.loglevel=debug",
+        -- "-Dmetals.statistics=all",
+        -- "-Dmetals.enable-best-effort=true",
+        -- "-XX:+UseZGC",
+        -- "-XX:ZUncommitDelay=30",
+        -- "-XX:ZCollectionInterval=5",
+        -- "-XX:+CMSClassUnloadingEnabled",
+      },
     }
 
     -- *READ THIS*

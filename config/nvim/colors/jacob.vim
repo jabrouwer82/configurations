@@ -219,14 +219,14 @@ hi! link StatusLineTermNC JacobStatusLineTermNC
 " hi! link VertSplit airline_a
 exe 'hi JacobVertSplit guibg=' . $jdpurple . ' guifg=' . $jdpurple
 hi! link VertSplit JacobVertSplit
+hi! link WinSeparator JacobVertSplit
 exe 'hi JacobWildMenu gui=bold guifg=' . $jlyellow . ' guibg=' . $jdgrey
 hi! link WildMenu JacobWildMenu
 exe 'hi JacobPmenu guibg=' . $jvdblue . ' guifg=' . $jlgrey
 hi! link Pmenu JacobPmenu
 exe 'hi JacobPmenuSel guifg=' . $jdblue . ' guibg=' . $jlgrey
 hi! link PmenuSel JacobPmenuSel
-hi! link FloatBorder TelescopeBorder
-exe 'hi JacobEndOfBuffer guifg=' . $jmagenta . ' guibg=' . g:sign_bg
+exe 'hi JacobEndOfBuffer guifg=' . $jmagenta . ' guibg=' . $jblack
 hi! link EndOfBuffer JacobEndOfBuffer
 
 " Git Column:
@@ -285,7 +285,7 @@ hi! link DiagnosticVirtualTextHint JacobDiagnosticVirtualTextHint
 exe 'hi JacobDiagnosticVirtualLinesHint guifg=' . $jcyan . ' guibg=' . $jvdcyan
 hi! link DiagnosticVirtualLinesHint JacobDiagnosticVirtualLinesHint
 
-exe 'hi JacobLspCodeLens guifg=' . $jdcyan
+exe 'hi JacobLspCodeLens gui=underline,italic guisp=' . $jdcyan . ' guifg=' . $jdcyan
 hi! link LspCodeLens JacobLspCodeLens
 exe 'hi JacobLspCodeLensSeparator guifg=' . $jdpurple
 hi! link LspCodeLensSeparator JacobLspCodeLensSeparator
@@ -298,6 +298,8 @@ exe 'hi JacobLspReferenceWrite gui=underline,italic guisp=' . $jlpurple . ' guib
 hi! link LspReferenceWrite JacobLspReferenceWrite
 exe 'hi JacobLspReferenceTarget gui=underline,italic guisp=' . $jlmagenta . ' guibg=' . $jdmagenta
 hi! link LspReferenceTarget JacobLspReferenceTarget
+exe 'hi JacobLspInlayHint gui=underline,italic guisp=' . $jdcyan . ' guibg=' . $jvdgrey . ' guifg=' . $jdcyan
+hi! link LspInlayHint JacobLspInlayHint
 
 " CMP:
 exe 'hi JacobCmpItemAbbrMatch guifg=' . $jblue
@@ -347,19 +349,33 @@ hi! link CmpItemKindEvent JacobItemKindUnset
 hi! link CmpItemKindReference JacobItemKindUnset
 
 
-" Telescope:
+" Telescope & Snacks Picker:
 hi! link TelescopeNormal JacobPmenu
+hi! link SnacksPickerList JacobPmenu
+hi! link SnacksPickerInput JacobPmenu
+hi! link SnacksPickerPreview JacobPmenu
+hi! link SnacksPickerTitle JacobPmenu
+hi! link SnacksPickerBorder JacobPmenu
+hi! link SnacksPickerFile JacobPmenu
+hi! link SnacksPickerDir JacobPmenu
+hi! link SnacksTitle JacobPmenu
 hi! link TelescopeSelection JacobPmenuSel
+hi! link SnacksPickerSelected JacobPmenu
 exe 'hi JacobTelescopeHighlightText gui=underline guisp=' . $jwhite
 hi! link TelescopeMatching JacobTelescopeHighlightText
+hi! link SnacksPickerMatch JacobTelescopeHighlightText
 exe 'hi JacobTelescopeResultsComment guifg=' . $jblack
 hi! link TelescopeResultsComment JacobTelescopeResultsComment
 exe 'hi JacobTelescopePreviewLine gui=underline guisp=' . $jwhite
 hi! link TelescopePreviewLine JacobTelescopePreviewLine
 exe 'hi JacobTelescopePromptCounter guifg=' . $jlorange
 hi! link TelescopePromptCounter JacobTelescopePromptCounter
+hi! link SnacksPickerTotals JacobTelescopePromptCounter
 exe 'hi JacobTelescopeResultsNumber guifg=' . $jpurple
 hi! link TelescopeResultsNumber JacobTelescopeResultsNumber
+exe 'hi JacobTelescopePrompt guifg=' . $jcyan . ' guibg=' . $jvdblue
+hi! link TelescopePromptPrefix JacobTelescopePrompt
+hi! link SnacksPickerPrompt JacobTelescopePrompt
 
 
 " Dap Ui:
@@ -404,7 +420,8 @@ exe 'hi JacobFidgetIcon guibg=' . $jblack . ' guifg=' . $jcyan
 hi! link FidgetIcon JacobFidgetIcon
 exe 'hi JacobFidgetGroupSeparator guibg=' . $jblack . ' guifg=' . $jgrey
 hi! link FidgetGroupSeparator JacobFidgetGroupSeparator
-exe 'hi JacobFidgetBorder guibg=' . $jblack . ' guifg=' . $jblackcyan
+exe 'hi JacobFidgetBorder guibg=' . $jblackblue . ' guifg=' . $jblackcyan
+hi! link FloatBorder JacobFloatBorder
 hi! link FidgetBorder JacobFidgetBorder
 
 " Indent Blank Line IBL
@@ -416,22 +433,30 @@ hi! link IBLScope JacobIBLScope
 " Splash Screen
 exe 'hi JacobDashboardHeader guifg=' . $jdcyan . ' guibg=' . $jblack
 hi! link DashboardHeader JacobDashboardHeader
+hi! link SnacksDashboardHeader JacobDashboardHeader
 exe 'hi JacobDashboardFooter guifg=' . $jpurple . ' guibg=' . $jblack
 hi! link DashboardFooter JacobDashboardFooter
+hi! link SnacksDashboardFooter JacobDashboardFooter
 exe 'hi JacobDashboardProjectTitle guifg=' . $jcyan . ' guibg=' . $jblack
 hi! link DashboardProjectTitle JacobDashboardProjectTitle
+hi! link SnacksDashboardTitle JacobDashboardProjectTitle
 " exe 'hi JacobDashboardProjectTitleIcon guifg=' . $jgreen . ' guibg=' . $jblack
 " hi! link DashboardProjectTitleIcon JacobDashboardProjectTitleIcon
 " exe 'hi JacobDashboardProjectIcon guifg=' . $jorange . ' guibg=' . $jblack
 " hi! link DashboardProjectIcon JacobDashboardProjectIcon
 exe 'hi JacobDashboardMruTitle guifg=' . $jcyan . ' guibg=' . $jblack
 hi! link DashboardMruTitle JacobDashboardMruTitle
+hi! link SnacksDashboardTitle JacobDashboardMruTitle
 " exe 'hi JacobDashboardMruIcon guifg=' . $jlblue . ' guibg=' . $jblack
 " hi! link DashboardMruIcon JacobDashboardMruIcon
 exe 'hi JacobDashboardFiles guifg=' . $jvlcyan . ' guibg=' . $jblack
 hi! link DashboardFiles JacobDashboardFiles
+hi! link SnacksDashboardDesc JacobDashboardFiles
+hi! link SnacksDashboardFile JacobDashboardFiles
 " exe 'hi JacobDashboardShortCutIcon guifg=' . $jvlgrey . ' guibg=' . $jblack
 " hi! link DashboardShortCutIcon JacobDashboardShortCutIcon
+exe 'hi JacobDashboardDir guifg=' . $jgrey . ' guibg=' . $jblack
+hi! link SnacksDashboardDir JacobDashboardDir
 
 exe 'hi JacobStartupHeader guifg=' . $jdcyan . ' guibg=' . $jvdgrey
 hi! link StartupHeader JacobStartupHeader
@@ -445,6 +470,16 @@ exe 'hi JacobStartupFooter guifg=' . $jdcyan . ' guibg=' . $jvdgrey
 hi! link StartupFooter JacobStartupFooter
 exe 'hi JacobStartupClock guifg=' . $jdcyan . ' guibg=' . $jvdgrey
 hi! link StartupClock JacobStartupClock
+
+" CSV
+exe 'hi JacobCSVColumnOdd guifg=' . $jcyan
+hi! link CSVColumnOdd JacobCSVColumnOdd
+exe 'hi JacobCSVColumnEven guifg=' . $jgreen
+hi! link CSVColumnEven JacobCSVColumnEven
+exe 'hi JacobCSVColumnHeaderOdd guifg=' . $jlcyan . ' gui=bold,underline'
+hi! link CSVColumnHeaderOdd JacobCSVColumnHeaderOdd
+exe 'hi JacobCSVColumnHeaderEven guifg=' . $jgreen . ' gui=bold,underline'
+hi! link CSVColumnHeaderEven JacobCSVColumnHeaderEven
 
 " Terminal Ansi Colors:
 let g:terminal_color_0 = $jblack

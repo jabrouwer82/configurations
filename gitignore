@@ -1,0 +1,16 @@
+.bloop/
+.bsp/
+.class
+.git/
+.metals/
+.scala-build/
+.semanticdb
+.target/
+.tasty
+metals.sbt
+.vscode/
+.mcp.json
+.claude/settings.local.json
+jacob.sbt
+.codex/config.toml
+.DS_Store

@@ -46,4 +46,11 @@ return {
       vim.api.nvim_create_user_command('W', ':SudaWrite<CR>', { desc = 'Sudo write file using suda plugin.' })
     end,
   },
+  {
+    'stevearc/oil.nvim',
+    dependencies = {
+      'nvim-tree/nvim-web-devicons',
+    },
+    opts = {},
+  },
 }

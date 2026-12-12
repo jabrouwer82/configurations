@@ -26,10 +26,10 @@ if g:uname ==# "Darwin"
     set macligatures
 
     " Always start in fullscreen.
-    augroup Fullscreen
-      au!
-      au GUIEnter * set fullscreen
-    augroup end
+    " augroup Fullscreen
+    "   au!
+    "   au GUIEnter * set fullscreen
+    " augroup end
 
     set fullscreen
 
@@ -138,8 +138,8 @@ set formatoptions+=o
 set formatoptions+=l
 set formatoptions-=t
 
-" Keep up to 500 files in history and allow them to be up to 3x the normal size.
-set viminfo=!,'500,<50,s30,h
+" Keep up to 50000 files in history and allow them to be up to 3x the normal size.
+set viminfo=!,'50000,<50,s50,h
 
 " Don't save local options and mappings on mksession.
 set sessionoptions-=options
@@ -372,9 +372,9 @@ augroup termft
   au!
   au BufEnter,BufWinEnter *
     \ if &buftype=='terminal'
-    \ |   setlocal nowrap
     \ |   setlocal nospell
     \ | endif
+    " \ |   setlocal nowrap
   " au FocusLost,WinLeave *
   "   \ if &buftype=='terminal' && mode() == 't'
   "   \ |   call feedkeys("\<C-\>\<C-N>", 'x')
@@ -445,6 +445,11 @@ augroup filetypestuff
 
   " The vim language plugin overrides my setting.
   au FileType vim setlocal textwidth=0
+
+  " Sets commentary format for sql files
+  au FileType sql setlocal commentstring=--%s
+  " Automatically delete git buffers when they're closed
+  " au FileType gitcommit,gitrebase,gitconfig set bufhidden=delete
 augroup end
 
 " When editing a file, always jump to the last known cursor position.
@@ -460,6 +465,7 @@ augroup end
 
 if has('nvim')
   " Make using the neovim terminal a little easier.
+  set scrollback=1000000
   augroup terminalsettings
     au!
 
@@ -630,8 +636,8 @@ else
 endif
 
 " <leader># or <leader>3 to go to alt buffer.
-noremap <leader># <C-^>
-noremap <leader>3 <C-^>
+noremap <leader># <C-^>zz
+noremap <leader>3 <C-^>zz
 
 " Skip SpellLocal and SpellRare.
 noremap [s [S
@@ -674,6 +680,8 @@ noremap <leader><bslash> :wincmd v<CR>
 
 " Esc to enter terminal normal mode
 tnoremap <Esc> <C-\><C-n>
+" Remap ;<esc> to the original <esc>
+tnoremap <leader><Esc> <Esc>
 
 " Ctrl-Shift-V to paste.
 " Terminal Mode
@@ -816,10 +824,10 @@ let g:html5_event_handler_attributes_complete = 0
 let g:RecoverPlugin_Delete_Unmodified_Swapfile = 1
 
 " FZF:
-noremap <C-p> :FZF<cr>
-noremap <C-t> :FZF<cr>
+" noremap <C-p> :FZF<cr>
+" noremap <C-t> :FZF<cr>
 " noremap <leader><Space> :Files<CR>
-noremap <leader><S-Space> :Files 
+" noremap <leader><S-Space> :Files 
 " noremap <leader><CR> :Buffers<cr>
 " noremap <leader>g :GFiles?<cr>
 " Recently opened files.

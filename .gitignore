@@ -19,3 +19,6 @@ lazy-lock.json
 *.kate-swp
 
 *.spl
+
+**/secrets/*
+!.gitkeep

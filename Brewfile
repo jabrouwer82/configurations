@@ -18,6 +18,7 @@ brew "shellcheck" # bash linter
 brew "thefuck" # typo corrector
 brew "trash-cli" # undo-able file deletes https://github.com/andreafrancia/trash-cli
 brew "watchexec" # file watcher https://github.com/watchexec/watchexec
+brew "neovim-remote" # Opens editor in existing nvim window
 
 tap "coursier/formulas"
 brew "coursier/formulas/coursier"

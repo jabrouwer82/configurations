@@ -6,11 +6,12 @@
 [alias]
   graph = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)' --all
   graph2 = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n''          %C(white)%s%C(reset) %C(dim white)- %an%C(reset)' --all
-  branchpurge = ! git fetch --all --prune && git branch -vv | grep \": gone]\" | awk '{ print $1 }' | xargs -n 1 git branch -D && git branch
+  branchpurge0 = "! git fetch --all --prune && git branch -vv | grep \": gone]\" | awk '{ print $1 }' | xargs -n 1 git branch -D && git branch"
+  branchpurge = "! git fetch --all --prune && git for-each-ref --format='%(refname:short) %(upstream:track) %(committerdate:unix)' refs/heads/ | awk -v now=$(date +%s) '$2==\"[gone]\" && (now-$3)/86400>=30 {print $1}' | xargs -r -n1 git branch -d"
   catchup = ! git fetch --prune && git pull --no-edit origin $(git defaultname)
   catchuppull = ! git fetch --prune && git pull --no-edit origin $(git defaultname)
   catchuprebase = ! git fetch --prune && git pull --rebase=preserve --no-edit origin $(git defaultname)
-  currentname = ! git rev-parse --abbrev-ref HEAD 2> /dev/null | grep -v HEAD | sed 's/^/b\\//' || git describe --exact-match --all 2> /dev/null | sed 's/tags/t/' || git rev-parse HEAD
+  currentname = "! git rev-parse --abbrev-ref HEAD 2> /dev/null | grep -v HEAD | sed 's/^/b\\//' || git describe --exact-match --all 2> /dev/null | sed 's/tags/t/' || git rev-parse HEAD"
   default = ! git checkout $(git defaultname) && git pull
   defaultname = ! git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@'
   delete = ! "f() { git branch -d \"$1\" && git push --delete origin \"$1\"; }; f"
@@ -18,6 +19,7 @@
   done = ! ~/.gitall.sh
   forcecatchup = ! git checkout -f && git clean -fd && git catchup
   repo = ! basename -s .git $(git config --get remote.origin.url)
+  hash = rev-parse --short HEAD
 [push]
   default = upstream
   autoSetupRemote = true
@@ -27,6 +29,7 @@
 [core]
   whitespace = trailing-space,space-before-tab,tab-in-indent,cr-at-eol
   excludesFile = ~/.gitignore
+  attributesfile = ~/.gitattributes
 [help]
   autocorrect = 30
 [filter "lfs"]
@@ -48,15 +51,32 @@
   syntax-theme = jacob
   navigate = true
   side-by-side = true
+  file-decoration-style = "box"
+  hunk-header-decoration-style = "grey ul"
+  hunk-header-style = "raw"
+  width = "variable"
+  inline-hint-style = "magenta"
+  line-numbers-left-style = "grey"
+  line-numbers-right-style = "grey"
 [interactive]
   diffFilter = delta --color-only
 [diff]
   colorMoved = default
+[diff "scala"]
+  xfuncname = "a^"
 [includeIf "gitdir:~/work/"]
   path = ~/.work.gitconfig
-[includeIf "hasconfig:remote.*.url:**/EVENFinancial/**"]
-  path = ~/.work.gitconfig
-[includeIf "hasconfig:remote.*.url:**/MoneyLion/**"]
+[includeIf "gitdir:~/work-ref/"]
   path = ~/.work.gitconfig
 [merge]
-  conflictstyle = diff3
+  conflictstyle = zdiff3
+[url "git@github.com:"]
+  ; Always force ssh instead of http(s)
+	insteadOf = https://github.com/
+[include]
+  path = ~/.work-includes.gitconfig
+  ; Example of the kinds of lines that should be in .work-includes.gitconfig
+  ;[includeIf "hasconfig:remote.*.url:**/work-organization/**"]
+  ;  path = ~/.work.gitconfig
+  ;[includeIf "hasconfig:remote.*.url:**git.work.com**"]
+  ;  path = ~/.work.gitconfig

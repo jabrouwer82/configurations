@@ -11,7 +11,7 @@ let s:REPLACE = $jlred
 let s:INACTIVE = $jpurple
 let s:COMMAND = $jmagenta
 
-let s:ALL_C = [$jlgrey, $jblack, '', '']
+let s:ALL_C = [$jlgrey, $jblackpurple, '', '']
 let s:ALL_B = [$jlorange, $jdgrey, '', '']
 let s:ERROR = [$jblack, $jred, '', '']
 let s:WARNING = [$jblack, $jlorange, '', '']

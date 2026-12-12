@@ -16,6 +16,7 @@ mkdir -p ~/thirdparty
 mkdir -p ~/personal
 mkdir -p ~/.config
 touch ~/.jacob
+ln -sfn "$(pwd)"/ignore ~/.ignore
 
 echo -e '\033[32mInstalling vim configs...\033[0m'
 ln -sfn "$(pwd)"/config/nvim ~/.config/nvim
@@ -45,15 +46,20 @@ ln -sfn "$(pwd)"/.zshrc ~/.zshrc
 ln -sfn "$(pwd)"/.zsh_plugins.txt ~/.zsh_plugins.txt
 ln -sfn "$(pwd)"/.p10k.zsh ~/.p10k.zsh
 ln -sfn "$(pwd)"/.exa_colors.zsh ~/.exa_colors.zsh
-touch ~/.work.zsh
+touch ~/.workenv.zsh
+touch ~/.workrc.zsh
 
 echo -e '\033[32mInstalling git configs...\033[0m'
-if [[ ! -f ~/.github_token.sh ]]; then
+if [[ ! -f ~/.work.gitconfig ]]; then
   echo -e '\033[31mSet work email in ~/.work.gitconfig.\033[0m'
   cp -n .personal.gitconfig ~/.work.gitconfig
 fi
+touch ~/.work-includes.gitconfig
+[[ -s ~/.work-includes.gitconfig ]] || echo -e '\033[31mAdd your includeIf rules to ~/.work-includes.gitconfig.\033[0m'
 ln -sfn "$(pwd)"/.gitconfig ~/.gitconfig
 ln -sfn "$(pwd)"/.personal.gitconfig ~/.personal.gitconfig
+ln -sfn "$(pwd)"/gitignore ~/.gitignore
+ln -sfn "$(pwd)"/gitattributes ~/.gitattributes
 ln -sfn "$(pwd)"/.gitall.sh ~/.gitall.sh
 
 # echo -e '\033[32mInstalling linter configs...\033[0m'
@@ -62,42 +68,38 @@ ln -sfn "$(pwd)"/.gitall.sh ~/.gitall.sh
 echo -e '\033[32mInstalling ripgrep configs...\033[0m'
 ln -sfn "$(pwd)"/.ripgreprc ~/.ripgreprc
 
-echo -e '\033[32mInstalling ammonite configs...\033[0m'
-mkdir -p ~/.ammonite
-ln -sfn "$(pwd)"/.ammonite/predefScript.sc ~/.ammonite/predef.sc
-ln -sfn "$(pwd)"/.ammonite/predef.sc ~/.ammonite/predef.sc
-ln -sfn "$(pwd)"/.ammonite/spark-predef.sc ~/.ammonite/spark-predef.sc
-ln -sfn "$(pwd)"/.ammonite/configure-compiler.sc ~/.ammonite/configure-compiler.sc
-
-echo -e '\033[32mInstalling bat configs...\033[0m'
-ln -sfn "$(pwd)"/config/bat ~/.config/bat
-bat cache --build > /dev/null
-
 echo -e '\033[32mInstalling sbt configs...\033[0m'
 mkdir -p ~/.sbt/1.0/plugins/
 ln -sfn "$(pwd)"/.scalafix.conf ~/.scalafix.conf
 
-
 case "$OSTYPE" in
   darwin*)
+    echo -e '\033[32mInstalling Rosetta...\033[0m'
+    sudo softwareupdate --install-rosetta
     echo -e '\033[32mInstalling Library key bindings...\033[0m'
     ln -sfn "$(pwd)"/macos/Library/DefaultKeyBindings.dict ~/Library/DefaultKeyBindings.dict
     echo -e '\033[32mChecking that brew is installed...\033[0m'
     type brew &> /dev/null || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if ! grep -q 'brew shellenv' "$HOME/.zprofile" 2>/dev/null; then
+      echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
+    fi
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+    typeset -Ux path
+    path+=(
+      "/opt/homebrew/bin/"
+      "/opt/homebrew/opt/trash-cli/bin"
+      "$HOME/Library/Application Support/Coursier/bin"
+    )
     echo -e '\033[32mInstalling everything in the Brewfile...\033[0m'
-    brew bundle
+    /opt/homebrew/bin/brew bundle
   ;;
   linux*)
     echo -e '\033[32mInstalling systemd units...\033[0m'
     sudo ln -sfn "$(pwd)"/systemd/trash-empty.service /usr/lib/systemd/system/trash-empty.service
     sudo ln -sfn "$(pwd)"/systemd/trash-empty.timer /usr/lib/systemd/system/trash-empty.timer
     sudo ln -sfn "$(pwd)"/trash-empty.sh ~/trash-empty.sh
-    sudo ln -sfn "$(pwd)"/systemd/vimplug-update.service /usr/lib/systemd/system/vimplug-update.service
-    sudo ln -sfn "$(pwd)"/systemd/vimplug-update.timer /usr/lib/systemd/system/vimplug-update.timer
-    sudo ln -sfn "$(pwd)"/.vimplug-update.sh ~/vimplug-update.sh
     systemctl daemon-reload
     systemctl reenable --now trash-empty.timer
-    systemctl reenable --now vimplug-update.timer
 
     echo -e '\033[32mInstalling xorg configs...\033[0m'
     sudo ln -sfn "$(pwd)"/xorg/50-marblemouse.conf /etc/X11/xorg.conf.d/50-marblemouse.conf
@@ -109,6 +111,10 @@ case "$OSTYPE" in
     # exit 0
   ;;
 esac
+
+echo -e '\033[32mInstalling bat configs...\033[0m'
+ln -sfn "$(pwd)"/config/bat ~/.config/bat
+bat cache --build
 
 echo -e '\033[32mInstalling scala stuff...\033[0m'
 case "$OSTYPE" in
@@ -134,12 +140,12 @@ case "$OSTYPE" in
   ;;
 esac
 
-echo -e '\033[32mConfiguring jenv...\033[0m'
-mkdir -p ~/.jenv/versions
-jenv add $(cs java-home --jvm 8)
-jenv add $(cs java-home --jvm 11)
-jenv add $(cs java-home --jvm 17)
-jenv add $(cs java-home --jvm 21)
+# echo -e '\033[32mConfiguring jenv...\033[0m'
+# mkdir -p ~/.jenv/versions
+# jenv add $(cs java-home --jvm 8)
+# jenv add $(cs java-home --jvm 11)
+# jenv add $(cs java-home --jvm 17)
+# jenv add $(cs java-home --jvm 21)
 
 echo -e '\033[32mInstalling neovim Plug plugins...\033[0m'
 nvim --headless "+Lazy! sync" +qall

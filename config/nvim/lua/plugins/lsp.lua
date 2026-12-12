@@ -2,6 +2,7 @@ local vim = vim
 local lsp = vim.lsp
 local api = vim.api
 local diagnostic = vim.diagnostic
+local severity = diagnostic.severity
 
 ListLsps = function()
   local clients = lsp.get_clients()
@@ -40,17 +41,14 @@ TableContains = function(tabl, elem)
   return false
 end
 
-
-LspCurrentFunc = function()
-end
-
-local severity = diagnostic.severity
+LspCurrentFunc = function() end
 
 return {
   {
-    'neovim/nvim-lspconfig', -- Default lsp configs for a variety of languages.
+    "neovim/nvim-lspconfig", -- Default lsp configs for a variety of languages.
     dependencies = {
       "mason-org/mason.nvim",
+      "folke/neodev.nvim",
       {
         "nanotee/sqls.nvim",
         ft = "sql",
@@ -62,83 +60,196 @@ return {
       -- map("n", "K", "<cmd>lua lsp.buf.hover()<CR>")
 
       -- Generally using <space> as a sort of lsp <leader>.
-      { "<space>c",     function() lsp.codelens.run() end,               mode = "n", desc = "Run current codelens" },
-      { "<space>n",     function() lsp.buf.rename() end,                 mode = "n", desc = "Rename symbol" },
-      { "<space>f",     function() lsp.buf.format({ async = true }) end, mode = "n", desc = "Format buffer" },
-      { "<space>f",     function() lsp.buf.format({ async = true }) end, mode = "v", desc = "Format buffer" },
-      { "<space>;",     function() lsp.buf.code_action() end,            mode = "n", desc = "Run available code action" },
-      { "<space><tab>", function() lsp.buf.signature_help() end,         mode = "n", desc = "Show docs for current function signature" },
-      { "<M- >",        function() lsp.buf.signature_help() end,         mode = "i", desc = "Show docs for current function signature" },
+      {
+        "<space>c",
+        function()
+          lsp.codelens.run()
+        end,
+        mode = "n",
+        desc = "Run current codelens",
+      },
+      {
+        "<space>n",
+        function()
+          lsp.buf.rename()
+        end,
+        mode = "n",
+        desc = "Rename symbol",
+      },
+      {
+        "<space>f",
+        function()
+          lsp.buf.format({ async = true })
+        end,
+        mode = "n",
+        desc = "Format buffer",
+      },
+      {
+        "<space>f",
+        function()
+          lsp.buf.format({ async = true })
+        end,
+        mode = "v",
+        desc = "Format buffer",
+      },
+      {
+        "<space>;",
+        function()
+          lsp.buf.code_action()
+        end,
+        mode = "n",
+        desc = "Run available code action",
+      },
+      {
+        "<space><tab>",
+        function()
+          lsp.buf.signature_help()
+        end,
+        mode = "n",
+        desc = "Show docs for current function signature",
+      },
+      {
+        "<M- >",
+        function()
+          lsp.buf.signature_help()
+        end,
+        mode = "i",
+        desc = "Show docs for current function signature",
+      },
+      {
+        "<space>h",
+        function()
+          lsp.inlay_hint.enable(not lsp.inlay_hint.is_enabled())
+        end,
+        mode = "n",
+        desc = "Toggle inlay hints",
+      },
       {
         "[d",
         function()
-          diagnostic.jump({count = -1})
-          api.nvim_feedkeys('zz', 'm', false)
+          diagnostic.jump({ count = -1 })
+          api.nvim_feedkeys("zz", "m", false)
         end,
         mode = "n",
-        desc = "Goto previous diagnostic"
+        desc = "Goto previous diagnostic",
       },
       {
         "]d",
         function()
-          diagnostic.jump({count = 1})
-          api.nvim_feedkeys('zz', 'm', false)
+          diagnostic.jump({ count = 1 })
+          api.nvim_feedkeys("zz", "m", false)
         end,
         mode = "n",
-        desc = "Goto next diagnostic"
+        desc = "Goto next diagnostic",
       },
       {
         "[w",
         function()
           diagnostic.jump({ count = -1, severity = { severity.WARN, severity.ERROR } })
-          api.nvim_feedkeys('zz', 'm', false)
+          api.nvim_feedkeys("zz", "m", false)
         end,
         mode = "n",
-        desc = "Goto previous warning or error diagnostic"
+        desc = "Goto previous warning or error diagnostic",
       },
       {
         "]w",
         function()
           diagnostic.jump({ count = 1, severity = { severity.WARN, severity.ERROR } })
-          api.nvim_feedkeys('zz', 'm', false)
+          api.nvim_feedkeys("zz", "m", false)
         end,
         mode = "n",
-        desc = "Goto next warning or error diagnostic"
+        desc = "Goto next warning or error diagnostic",
       },
       {
         "[E",
         function()
           diagnostic.jump({ count = -1, severity = severity.ERROR })
-          api.nvim_feedkeys('zz', 'm', false)
+          api.nvim_feedkeys("zz", "m", false)
         end,
         mode = "n",
-        desc = "Goto previous error diagnostic"
+        desc = "Goto previous error diagnostic",
       },
       {
         "]E",
         function()
           diagnostic.jump({ count = 1, severity = severity.ERROR })
-          api.nvim_feedkeys('zz', 'm', false)
+          api.nvim_feedkeys("zz", "m", false)
         end,
         mode = "n",
-        desc = "Goto next error diagnostic"
+        desc = "Goto next error diagnostic",
       },
       -- Fallbacks where I prefer the telescope version.
-      { "<space><space>d",  function() lsp.buf.document_symbol() end,  mode = "n", desc = "Open document symbols in quickfix" },
-      { "<space><space>gr", function() lsp.buf.references() end,       mode = "n", desc = "Open references in quickfix" },
-      { "<space><space>s",  function() lsp.buf.workspace_symbol() end, mode = "n", desc = "Open all workspace symbols in quickfix" },
-      { "<space><space>a",  function() diagnostic.setqflist() end,     mode = "n", desc = "Show workspace diagnostics in quickfix" },
-      { "<space><space>b",  function() diagnostic.setloclist() end,    mode = "n", desc = "Set loc with buffer diagnostics" },
-      { "<space><space>gd", function() lsp.buf.definition() end,       mode = "n", desc = "Goto definition" },
-      { "<space><space>gi", function() lsp.buf.implementation() end,   mode = "n", desc = "Goto implementation" },
-      { "<space><space>y",  function() lsp.buf.type_definition() end,  mode = "n", desc = "Goto type definition" },
+      {
+        "<space><space>d",
+        function()
+          lsp.buf.document_symbol()
+        end,
+        mode = "n",
+        desc = "Open document symbols in quickfix",
+      },
+      {
+        "<space><space>gr",
+        function()
+          lsp.buf.references()
+        end,
+        mode = "n",
+        desc = "Open references in quickfix",
+      },
+      {
+        "<space><space>s",
+        function()
+          lsp.buf.workspace_symbol()
+        end,
+        mode = "n",
+        desc = "Open all workspace symbols in quickfix",
+      },
+      {
+        "<space><space>a",
+        function()
+          diagnostic.setqflist()
+        end,
+        mode = "n",
+        desc = "Show workspace diagnostics in quickfix",
+      },
+      {
+        "<space><space>b",
+        function()
+          diagnostic.setloclist()
+        end,
+        mode = "n",
+        desc = "Set loc with buffer diagnostics",
+      },
+      {
+        "<space><space>gd",
+        function()
+          lsp.buf.definition()
+        end,
+        mode = "n",
+        desc = "Goto definition",
+      },
+      {
+        "<space><space>gi",
+        function()
+          lsp.buf.implementation()
+        end,
+        mode = "n",
+        desc = "Goto implementation",
+      },
+      {
+        "<space><space>y",
+        function()
+          lsp.buf.type_definition()
+        end,
+        mode = "n",
+        desc = "Goto type definition",
+      },
       {
         "<space><space>e",
         function()
           diagnostic.setqflist({ severity = severity.ERROR })
         end,
         mode = "n",
-        desc = "Show all errors in quickfix"
+        desc = "Show all errors in quickfix",
       },
       {
         "<space><space>w",
@@ -146,7 +257,7 @@ return {
           diagnostic.setqflist({ severity = severity.WARN })
         end,
         mode = "n",
-        desc = "Show all warning in quickfix"
+        desc = "Show all warning in quickfix",
       },
       -- Other lsp functions I've seen mapped:
       -- diagnostic.open_float()
@@ -154,19 +265,21 @@ return {
     },
     -- See https://github.com/neovim/nvim-lspconfig/blob/master/doc/server_configurations.md
     config = function()
-      local lspconfig = require('lspconfig')
+      lsp.codelens.enable(true)
+      lsp.linked_editing_range.enable(true)
+      local lspconfig = require("lspconfig")
 
       -- used to enable autocompletion (assign to every lsp server config)
       local cmp_nvim_lsp = require("cmp_nvim_lsp")
 
       local referencesGroup = vim.api.nvim_create_augroup("highlight_usage", { clear = true })
-      vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI", }, {
+      vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
         group = referencesGroup,
-        callback = function ()
+        callback = function()
           local supported = false
           for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
             if client then
-              supported = client:supports_method('textDocument/documentHighlight')
+              supported = client:supports_method("textDocument/documentHighlight")
             end
             if supported then
               break
@@ -175,30 +288,30 @@ return {
           if supported then
             vim.lsp.buf.document_highlight()
           end
-        end
+        end,
       })
       vim.api.nvim_create_autocmd({ "CursorMoved" }, {
         group = referencesGroup,
-        callback = function ()
+        callback = function()
           vim.lsp.buf.clear_references()
-        end
+        end,
       })
 
       local lsp_defaults = lspconfig.util.default_config
-      lsp_defaults.capabilities = vim.tbl_deep_extend('force', lsp_defaults.capabilities,
-        cmp_nvim_lsp.default_capabilities())
+      lsp_defaults.capabilities =
+          vim.tbl_deep_extend("force", lsp_defaults.capabilities, cmp_nvim_lsp.default_capabilities())
     end,
   },
   -- Handlers for lsp functions like codeActions, binds to lsp.buf.* rather than :Telescope.
   {
-    'gbrlsnchs/telescope-lsp-handlers.nvim',
+    "gbrlsnchs/telescope-lsp-handlers.nvim",
     dependencies = {
-      'nvim-telescope/telescope.nvim',
+      "nvim-telescope/telescope.nvim",
     },
   },
   {
     "folke/lazydev.nvim", -- Better lua support.
-    ft = "lua", -- only load on lua files
+    ft = "lua",         -- only load on lua files
     opts = {
       library = {
         -- See the configuration section for more details
@@ -228,11 +341,11 @@ return {
           -- border = { "▄", "▄" ,"▄", "█", "▀", "▀", "▀", "█" },
           -- border = { "╔", "═" ,"╗", "║", "╝", "═", "╚", "║" },
           -- border = { "▛", "▔" ,"▜", "▕", "▟", "▁", "▙", "▏" },
-          border = { "▛", "▀" ,"▜", "▐", "▟", "▄", "▙", "▌" },
+          border = { "▛", "▀", "▜", "▐", "▟", "▄", "▙", "▌" },
           border_hl = "FidgetBorder",
           winblend = 0,
         },
-      }
+      },
     },
   },
 }

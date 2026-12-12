@@ -1,11 +1,14 @@
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block, everything else may go below.
+
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
 
+source ~/.github_token.sh # Github access token, makes brew/antidote auth easier.
+source ~/.workrc.zsh # for work things that don't belong in github.
 source ~/.p10k.zsh # Powerlevel10k configuration.
 source ~/.exa_colors.zsh # Customizes the color scheme of ls and exa.
 
@@ -43,8 +46,9 @@ source $ANTIDOTE_PATH
 zstyle ':antidote:bundle' use-friendly-names 'yes'
 antidote load
 
+typeset -U fpath
 # prepare completions after fpath is all set.
-autoload -Uz compinit && compinit
+autoload -Uz compinit && compinit -C -d "${ZDOTDIR:-$HOME}/.zcompdump"
 
 # MichaelAquilina/zsh-auto-notify:
 # Don't get notifications for these commands.
@@ -223,4 +227,5 @@ update_everything() {
 
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"

@@ -14,14 +14,14 @@ romkatv/powerlevel10k
 getantidote/use-omz
 
 ohmyzsh/ohmyzsh path:plugins/ssh-agent
-ohmyzsh/ohmyzsh path:plugins/thefuck
 ohmyzsh/ohmyzsh path:plugins/fzf
 
 rupa/z
 changyuheng/fz
 michaelAquilina/zsh-auto-notify
-wintermi/zsh-brew
+#wintermi/zsh-brew
 jabrouwer82/zsh_cs_completion kind:fpath
+git@github.com:jabrouwer82/ecs-status
 
 ohmyzsh/ohmyzsh path:plugins/docker/completions kind:fpath
 ohmyzsh/ohmyzsh path:plugins/docker-compose kind:fpath
